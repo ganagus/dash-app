@@ -1,0 +1,36 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dash-sample:latest
+    ports:
+      - "${PORT:-8050}:8050"
+    environment:
+      APP_TITLE: ${APP_TITLE:-Dash Sample}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DEBUG: ${DEBUG:-false}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-3}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Claude API for the /asisten page (optional). In production, prefer a
+      # secrets manager over a plain env var.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-4-8}
+    restart: unless-stopped
+
+  # Development override: live source mount + Dash hot-reload.
+  # Start with: docker compose --profile dev up dev
+  dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dash-sample:dev
+    command: python app.py
+    ports:
+      - "${PORT:-8050}:8050"
+    environment:
+      ENVIRONMENT: development
+      DEBUG: "true"
+    volumes:
+      - ./src:/app
